@@ -155,12 +155,18 @@ test("reading is limited to pages a list call has shown", async () => {
 });
 
 test("pages too long for one read are named instead of sent", async () => {
-	const lang = "x".repeat(60_000);
+	// 3 pages of 12,000 characters: 2 fit into one read, as much as the provider hands the model directly.
+	const lang = "x".repeat(12_000);
 	const { list, read } = verbunden(fakeNotion({ seiten: [1, 2, 3].map(nr => ({ nr, name: `Seite ${nr}`, typ: "Lernseite", zentrale: "WAT", thema: "T", klausur: STEHT_AN, markdown: lang })) }));
 	await list({ fach: "WAT" });
 	const text = await read({ seiten: [id(1), id(2), id(3)] });
-	assert.ok(text.includes("# Seite 1 (") && !text.includes("# Seite 2 ("));
-	assert.ok(text.endsWith(`Zu lang für diesen Aufruf, lies sie mit einem eigenen Aufruf: Seite 2 (id: ${id(2)}), Seite 3 (id: ${id(3)})`));
+	assert.ok(text.includes("# Seite 1 (") && text.includes("# Seite 2 (") && !text.includes("# Seite 3 ("));
+	assert.ok(text.length < 30_000);
+	assert.ok(text.endsWith(`Zu lang für diesen Aufruf, lies sie mit einem eigenen Aufruf: Seite 3 (id: ${id(3)})`));
+	// A single page over the limit still arrives: there is no smaller unit to send.
+	const gross = verbunden(fakeNotion({ seiten: [{ nr: 1, name: "Seite 1", typ: "Lernseite", zentrale: "WAT", thema: "T", klausur: STEHT_AN, markdown: "x".repeat(60_000) }] }));
+	await gross.list({ fach: "WAT" });
+	assert.ok((await gross.read({ seiten: [id(1)] })).length > 60_000);
 });
 
 test("every request carries the key and the Notion version; long results are paged", async () => {

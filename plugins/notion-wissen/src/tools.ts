@@ -16,8 +16,10 @@ Nennt der Lernende ein Schulfach oder eine Klausur, hol den Stoff, bevor du die 
 
 Stell Fragen und Aufgaben aus dem Inhalt dieser Seiten, in ihrem Wortlaut und im Aufgabenstil ihrer Abschnitte „Das musst du können“, „Beispiel“ und „Typische Fehler“: So fragt der Lehrer des Lernenden. Fett gesetzt ist, was in der Klausur sitzen muss. Die Seiten ändern sich zwischen den Sitzungen: Lies in jeder Sitzung neu.`;
 
-/** One read stays inside a model's context: pages beyond this are named, not sent. */
-const ZEICHEN_JE_AUFRUF = 100_000;
+/** One read stays small enough to reach the model directly: pages beyond this
+ * are named, not sent. The claude-code provider moves a larger tool result into
+ * a file the agent may not open (seen at 62,000 characters, not at 34,000). */
+const ZEICHEN_JE_AUFRUF = 30_000;
 const SEITEN_JE_AUFRUF = 12;
 const GLEICHZEITIG = 3;
 
