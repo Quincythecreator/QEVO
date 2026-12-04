@@ -241,6 +241,71 @@ test("page content reaches the model as plain Markdown", () => {
 	].join("\n"));
 });
 
+test("tables, page mentions, toggle headings and pictures from the Notion API read as plain Markdown", () => {
+	const notion = [
+		"![](https://prod-files-secure.s3.us-west-2.amazonaws.com/a/b/wat-orange.svg?X-Amz-Security-Token=geheim&X-Amz-Signature=abc)",
+		"",
+		"3. Die Grenzen sind <span color=\"red\"><u>fließend</u></span>, siehe Tabelle.",
+		"",
+		"<table fit-page-width=\"true\" header-row=\"true\">",
+		"<tr>",
+		"<td>",
+		"Bedürfnisart",
+		"</td>",
+		"<td>",
+		"Beispiel",
+		"</td>",
+		"</tr>",
+		"<tr color=\"gray_bg\">",
+		"<td>",
+		"[<span color=\"blue\">Existenzbedürfnis</span>](https://app.notion.com/p/42b90c85b2c7810a8f59eca7ab5917a6)",
+		"</td>",
+		"<td>",
+		"Essen | Trinken",
+		"Wohnung",
+		"</td>",
+		"</tr>",
+		"</table>",
+		"",
+		"## Fachwörter {toggle=\"true\"}",
+		"\t<table header-row=\"true\">",
+		"\t<tr>",
+		"\t<td>Fachwort</td>",
+		"\t<td>Kurz gesagt</td>",
+		"\t</tr>",
+		"\t<tr>",
+		"\t<td><b>Bedarf</b></td>",
+		"\t</tr>",
+		"\t</table>",
+		"",
+		"- <mention-page url=\"https://app.notion.com/p/42b90c85b2c78107b98be6bcaabf9228\">Güterarten</mention-page> – womit Bedürfnisse befriedigt werden.",
+		"- Klausur am <mention-date start=\"2026-12-09\"/>",
+		"",
+		"![Die 5 Stufen](https://example.org/maslow.png)",
+	].join("\n");
+	const text = fuerModell(notion);
+	assert.equal(text, [
+		"[Bild: wat-orange.svg]",
+		"",
+		"3. Die Grenzen sind **fließend**, siehe Tabelle.",
+		"",
+		"| Bedürfnisart | Beispiel |",
+		"| --- | --- |",
+		"| Existenzbedürfnis | Essen \\| Trinken<br>Wohnung |",
+		"",
+		"## Fachwörter",
+		"\t| Fachwort | Kurz gesagt |",
+		"\t| --- | --- |",
+		"\t| **Bedarf** |  |",
+		"",
+		"- Güterarten – womit Bedürfnisse befriedigt werden.",
+		"- Klausur am 2026-12-09",
+		"",
+		"[Bild: Die 5 Stufen]",
+	].join("\n"));
+	assert.ok(!text.includes("X-Amz"), "a signed picture address never reaches the model");
+});
+
 test("the plugin offers its tools and instructions only while Notion is connected", async t => {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "notion-wissen-"));
 	t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
