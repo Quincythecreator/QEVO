@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "id": "notion-wissen",
+  "name": "Notion-Wissen",
+  "version": "0.1.0",
+  "minAppVersion": "0.6.1",
+  "description": "Lehrer und Üben lesen Lernseiten und Fachwortseiten aus der Notion-Datenbank „Wissen“, gefiltert nach Fach und nächster Klausur. Liest nur; sendet den Notion-Schlüssel ausschließlich an api.notion.com.",
+  "main": "main.js",
+  "backend": "backend.cjs"
+}
